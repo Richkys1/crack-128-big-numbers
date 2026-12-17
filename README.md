@@ -13,8 +13,9 @@ one line of prime factors per number to `/output`.
 Trial-dividing 128 numbers by thousands of primes in a Python loop is
 slow, so the small factors come out in bulk instead:
 
-1. `primorial.bin` is the product of every prime up to 50,000
-   (`tools/make_primorial.py` regenerates it). One gcd of that primorial
+1. The primorial — the product of every prime up to 50,000 — is
+   generated in source at startup (sieve plus a product tree; no data
+   file ships with the entry). One gcd of that primorial
    against the product of the whole batch finds every prime ≤ 50,000
    that divides any input; one more gcd per number isolates its own
    small factors. A few C-level gcds replace thousands of Python-level

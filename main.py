@@ -3,8 +3,9 @@
 
 Strategy
 --------
-1. Batch small-factor extraction.  ``primorial.bin`` holds the product of
-   every prime up to 50,000 (see ``tools/make_primorial.py``).  One gcd of
+1. Batch small-factor extraction.  The primorial -- the product of
+   every prime up to 50,000 -- is generated in source at startup by
+   sieving and multiplying the primes in a product tree.  One gcd of
    that primorial against the product of the whole batch reveals every
    prime <= 50,000 that divides any input; a second gcd per number then
    isolates that number's small prime factors.  This replaces trial
@@ -49,6 +50,22 @@ def small_sieve():
                 s[i * i :: i] = b"\x00" * ((LIMIT - i * i) // i + 1)
         _sieve = s
     return _sieve
+
+
+def make_primorial():
+    """Product of every prime <= LIMIT, built in source (no data file).
+
+    A product tree keeps the intermediate multiplications balanced, so
+    building the ~72k-bit primorial costs only a few milliseconds.
+    """
+    sieve = small_sieve()
+    level = [i for i in range(2, LIMIT + 1) if sieve[i]]
+    while len(level) > 1:
+        nxt = [level[i] * level[i + 1] for i in range(0, len(level) - 1, 2)]
+        if len(level) & 1:
+            nxt.append(level[-1])
+        level = nxt
+    return level[0]
 
 
 def is_prime(n):
@@ -202,9 +219,7 @@ def main():
     # The first token is N; trust the tokens that follow it.
     nums = nums[: int(data[0])]
 
-    here = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(here, "primorial.bin"), "rb") as fh:
-        primorial = int.from_bytes(fh.read(), "big")
+    primorial = make_primorial()
 
     if len(nums) >= 16:
         # One big gcd for the whole batch, then a cheap gcd per number.
